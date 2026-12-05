@@ -76,11 +76,14 @@ function initWords() {
         next. Scrolling through 0.15–0.55 can only move them on faster.
      C  insights done: the photo fades away and a big "Selected work." comes in
      D  0.62–1.00  its full-stop dot grows into a violet circle that opens onto the work
-   Phones / short screens: no pinning. The modes play once when the photo is
-   scrolled into view, then the circle shows as a "go to featured work" button.
+   Phones run the same story: the hero is taller than the screen, so the stage
+   scrolls normally until its bottom (photo + skills) meets the bottom of the
+   screen, then holds there while the story plays in that last screen.
+   Very short screens (landscape phones): no pinning. The modes play once when the
+   photo is scrolled into view, then the circle shows as a "go to featured work" button.
    Reduced motion: still photo, no sequence. */
-// keep in sync with the @media block for .intro in screens.css
-const PIN_MQ = window.matchMedia("(min-width: 600px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)");
+// keep in sync with the @media blocks for .intro in screens.css
+const PIN_MQ = window.matchMedia("(min-height: 480px) and (prefers-reduced-motion: no-preference)");
 const MODES = [
   { mode: "thinking", name: "Thinking", line: "Asking why, first" },
   { mode: "researching", name: "Researching", line: "Talking to real users" },
@@ -133,13 +136,19 @@ function initIntro() {
   let ticking = false;
   let t0 = 0; // when the modes started playing on their own
   let lastGeo = "";
+  const work = intro.nextElementSibling; // Featured work, tucked under the stage
+  let lastShift = 0;
   const frame = () => {
     ticking = false;
     if (!PIN_MQ.matches) return;
     // read every position first, then write (no layout thrash = no jank)
     const run = intro.offsetHeight - stage.offsetHeight;
-    const p = clamp01(-intro.getBoundingClientRect().top / run);
     const S = stage.getBoundingClientRect();
+    // how far the stage has been held: 0 until it sticks, 1 when it lets go
+    const p = clamp01((S.top - intro.getBoundingClientRect().top) / run);
+    const vh = window.innerHeight;
+    const vTop = Math.max(0, -S.top); // the part of the stage that's on screen
+    const vBot = Math.min(S.height, vh - S.top);
     const r0 = slot.getBoundingClientRect();
     const skTop = skills.getBoundingClientRect().top;
     const dr = dot.getBoundingClientRect(); // its centre doesn't move with its pop-in scale
@@ -149,11 +158,12 @@ function initIntro() {
     const a = ease(clamp01(p / PH.a));
     copy.style.opacity = String(1 - clamp01(p / (PH.a * 0.7)));
     copy.style.transform = `translateX(${(-48 * a).toFixed(1)}px)`;
-    const top = S.height < 640 ? 72 : 84; // clears the floating nav
+    const phone = S.width < 600;
+    const top = vTop + (phone ? 20 : vh < 640 ? 72 : 84); // clears the floating nav
     const bottom = skTop - S.top - 20;
     // big frame in the middle, shaped to the photo so there's little empty space
     const inner = Math.min(S.width - (S.width < 900 ? 48 : 96), 1160);
-    const h1 = Math.min(bottom - top, 720);
+    const h1 = Math.min(bottom - top, 720, phone ? inner * 1.5 : Infinity);
     const w1 = Math.min(inner, h1 * 1.3);
     const x1 = (S.width - w1) / 2;
     const y1 = top + (bottom - top - h1) / 2;
@@ -201,7 +211,7 @@ function initIntro() {
     const cx = dr.left + dr.width / 2 - S.left;
     const cy = dr.top + dr.height / 2 - S.top;
     const d = done ? clamp01((p - PH.c) / (1 - PH.c)) : 0;
-    const R1 = Math.hypot(Math.max(cx, S.width - cx), Math.max(cy, S.height - cy)) + 4;
+    const R1 = Math.hypot(Math.max(cx, S.width - cx), Math.max(cy - vTop, vBot - cy)) + 4;
     const r = R0 + (R1 - R0) * (d * d * (3 - 2 * d)); // smoothstep: the small window reads first
     if (d > 0) {
       const W = S.width.toFixed(0), H = S.height.toFixed(0), rr = r.toFixed(1);
@@ -211,8 +221,19 @@ function initIntro() {
     disc.style.width = disc.style.height = `${(r * 2).toFixed(1)}px`;
     disc.style.transform = `translate3d(${(cx + S.left - r).toFixed(1)}px, ${(cy + S.top - r).toFixed(1)}px, 0)`;
     disc.style.opacity = d > 0 ? String(1 - clamp01((d - 0.4) / 0.4)) : "0";
-    intro.classList.toggle("is-opening", d > 0);    intro.classList.toggle("is-open", p >= 0.995);
+    intro.classList.toggle("is-opening", d > 0);
+    intro.classList.toggle("is-open", p >= 0.995);
+    // phones: the window opens over a shorter screen, so hold Featured work at the top
+    // of the screen while it opens (otherwise it's still sliding in and the window shows
+    // blank page). It's hidden behind the stage until then, and lands exactly at p = 1.
+    const shift = phone && done && p > PH.c - 0.02 && p < 1 ? Math.round((1 - p) * run) : 0;
+    if (work && shift !== lastShift) {
+      lastShift = shift;
+      work.style.transform = shift ? `translate3d(0, ${-shift}px, 0)` : "";
+    }
   };
+  // phones: the stage sticks once its bottom meets the bottom of the screen (screens.css)
+  const setStageH = () => stage.style.setProperty("--stage-h", `${stage.offsetHeight}px`);
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
 
   /* ----- phones / short screens: play once when scrolled into view ----- */
@@ -261,6 +282,7 @@ function initIntro() {
       stopPlay(); // scroll drives it now
       step = -2;
       lastGeo = "";
+      setStageH();
       frame(); // place the photo right away, no flash at 0,0
     } else {
       // back to normal flow
@@ -272,6 +294,8 @@ function initIntro() {
       intro.classList.remove("is-opening", "is-open");
       stage.style.clipPath = "";
       disc.removeAttribute("style");
+      if (work) work.style.transform = "";
+      lastShift = 0;
       lastGeo = "";
       if (!played) { showStep(-1); setPortal(false); }
       if (!reduceMQ.matches) io.observe(photo);
@@ -284,6 +308,7 @@ function initIntro() {
     else if (!played && !reduceMQ.matches) { io.disconnect(); io.observe(photo); } // re-check once scrolling starts
   }, { passive: true });
   window.addEventListener("resize", onScroll);
+  new ResizeObserver(() => { if (PIN_MQ.matches) { setStageH(); onScroll(); } }).observe(stage);
   PIN_MQ.addEventListener("change", apply);
 }
 

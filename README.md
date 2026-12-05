@@ -32,7 +32,7 @@ All paths are relative, `.nojekyll` is included, and `404.html` is a byte-for-by
 | Dock nav | Floating pill at the top (md+): icons, hover tooltips, subtle magnify, and the active section expands to show its label at lg+. On mobile it becomes a bottom tab bar. Includes the theme toggle. `aria-current` follows scroll. |
 | Hero | "Hi, I'm Ria Rastogi". The hook "I make complex products feel…" ends with **simple / intuitive / scalable**, cycling with a slide-up animation (screen readers hear the full sentence). CTAs: See my work, Say hello, LinkedIn, See my resume. Clean portrait. |
 | Skills | Infinite marquee (pauses on hover). |
-| Intro story (desktop) | Scrolling grows the photo into the middle; Thinking → Researching → Sketching → Insights play by themselves, each appearing then clearing. Then a huge "Selected work." whose violet full stop grows over the screen and fades onto Featured work. |
+| Intro story (desktop + phones) | Scrolling grows the photo into the middle; Thinking → Researching → Sketching → Insights play by themselves, each appearing then clearing. Then a huge "Selected work." whose violet full stop opens into a round window onto Featured work and grows until it fills the screen. On phones the hero scrolls normally until the photo reaches the bottom of the screen, then the same story plays there. Landscape phones and reduced motion get a still photo. |
 | Featured work | 4 case studies as **stacking sticky cards**: each new card slides over the last one, which scales back. 2–3 tags, a one-line outcome metric. |
 | About | Heading on the left, a two-paragraph story with bold keywords on the right. |
 | When I'm not in Figma | Hobby chips plus your own photos as tilted polaroids (straighten on hover, swipe carousel on mobile). |

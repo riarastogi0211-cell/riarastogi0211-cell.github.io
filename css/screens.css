@@ -476,9 +476,20 @@
   .intro__stage > .skills { padding-block: clamp(14px, 3svh, var(--s-7)); }
   .intro__stage .hero__sub { font-size: min(clamp(16px, 0.95rem + 0.35vw, 19px), 2.9svh); }
   .intro__stage .hero__ctas { flex-wrap: nowrap; padding-top: 0; }
-
-  /* 100svh of stage + 200svh of scroll: each mode takes about a quarter screen */
-  .intro { height: 300svh; }
+  .intro__stage { height: 100svh; }
+  .intro__stage > .hero {
+    position: static;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-block: calc(var(--dock-h) + var(--s-6)) var(--s-6);
+  }
+  .intro__stage > .hero > .container { width: 100%; }
+}
+/* the story itself runs on phones too (keep in sync with PIN_MQ in app.js) */
+@media (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  /* the stage + 200svh of scroll after it: each mode takes about a quarter screen */
+  .intro::after { content: ""; display: block; height: 200svh; }
   .intro__stage {
     position: sticky;
     top: 0;
@@ -486,7 +497,6 @@
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    height: 100svh;
     overflow: hidden;
     background: var(--bg-app);
   }
@@ -506,14 +516,8 @@
     background-repeat: no-repeat, no-repeat, repeat;
     background-position: var(--edge-x) 0, calc(100% - var(--edge-x)) 0, center top;
   }
-  .intro__stage > .hero {
-    position: static;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    padding-block: calc(var(--dock-h) + var(--s-6)) var(--s-6);
-  }
-  .intro__stage > .hero > .container { width: 100%; }
+  /* the photo is placed against the stage, not the hero */
+  .intro__stage > .hero { position: static; }
   .intro__stage .hero__visual { position: static; aspect-ratio: 4 / 5; }
   .intro__stage > .skills { flex: none; position: relative; z-index: 1; }
 
@@ -680,6 +684,32 @@
 @media (min-width: 600px) and (max-width: 767.98px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
   .intro__stage { padding-bottom: calc(var(--nav-h) + var(--s-5) + env(safe-area-inset-bottom)); }
   .intro__stage > .hero { padding-top: var(--s-6); }
+}
+/* phones: the hero is taller than the screen, so the stage scrolls normally until
+   the photo and skills strip reach the bottom of the screen, then it holds there
+   (app.js sets --stage-h) and the same story plays in that last screen */
+@media (max-width: 599.98px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  .intro__stage {
+    top: min(0px, calc(100dvh - var(--stage-h, 100dvh)));
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  }
+  /* the notes stay at their phone size on the smaller frame */
+  .intro.is-pinned .portrait__think,
+  .intro.is-pinned .portrait__sticky,
+  .intro.is-pinned .portrait__insight { zoom: 1; }
+  .intro.is-pinned .portrait__caption { bottom: 14px; padding: 10px 16px 10px 10px; gap: 10px; }
+  .intro.is-pinned .portrait__step { width: 36px; height: 36px; border-radius: 10px; font-size: var(--fs-sm); }
+  .intro.is-pinned .portrait__step-name { font-size: 18px; }
+  .intro.is-pinned .portrait__step-line { font-size: var(--fs-xs); }
+  .intro.is-pinned .portrait__insight--b { top: 36%; }
+  /* the headline fills the last screen, above the bottom tab bar */
+  .intro.is-pinned .intro__finale {
+    inset: auto 0 0 0;
+    height: 100dvh;
+    padding-bottom: calc(var(--nav-h) + 4svh + env(safe-area-inset-bottom));
+  }
+  .intro__big { font-size: clamp(56px, 18vw, 96px); }
+  .intro__sub { max-width: 28ch; font-size: 15px; }
 }
 
 /* Stats */
