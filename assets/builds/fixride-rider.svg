@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="1600" height="1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6b6b"/>
+      <stop offset="1" stop-color="#124546"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#bg)"/>
+  <circle cx="270" cy="30" r="70" fill="#ffffff" opacity="0.05"/>
+  <!-- brand -->
+  <path d="M28 34c0-5 4-9 9-9s9 4 9 9c0 7-9 15-9 15s-9-8-9-15z" fill="#ffffff"/>
+  <circle cx="37" cy="34" r="3.2" fill="#1f6b6b"/>
+  <text x="52" y="40" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Fixride</text>
+  <rect x="28" y="60" width="62" height="20" rx="10" fill="#ffffff" opacity="0.16"/>
+  <text x="59" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#ffffff">RIDER</text>
+  <text x="28" y="108" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Lock your ride</text>
+  <text x="28" y="126" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#ffffff">before you land</text>
+  <text x="28" y="148" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="9" fill="#cfe6e3">Fixed fare · numbered pickup bay</text>
+  <!-- phone -->
+  <rect x="190" y="18" width="104" height="196" rx="18" fill="#0d2f30"/>
+  <rect x="195" y="23" width="94" height="186" rx="14" fill="#ffffff"/>
+  <rect x="203" y="36" width="78" height="56" rx="8" fill="#e3f1ef"/>
+  <path d="M210 52c18-10 40-12 62-4" fill="none" stroke="#1f6b6b" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <path d="M262 44l10 4-10 4 2-4z" fill="#1f6b6b"/>
+  <rect x="226" y="62" width="34" height="22" rx="2" fill="#b9dcd7"/>
+  <rect x="236" y="56" width="14" height="8" rx="1.5" fill="#1f6b6b"/>
+  <text x="243" y="62.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="5.5" font-weight="700" fill="#ffffff">T2</text>
+  <rect x="203" y="102" width="62" height="7" rx="3.5" fill="#1d1d1d"/>
+  <rect x="203" y="113" width="46" height="7" rx="3.5" fill="#1d1d1d"/>
+  <rect x="203" y="128" width="74" height="4" rx="2" fill="#c9c9c9"/>
+  <rect x="203" y="136" width="60" height="4" rx="2" fill="#c9c9c9"/>
+  <rect x="203" y="150" width="78" height="22" rx="6" fill="#f3f7f6" stroke="#d7e6e3"/>
+  <text x="209" y="164" font-family="Segoe UI, sans-serif" font-size="7" font-weight="700" fill="#1f6b6b">₹ Fixed fare · Bay 12</text>
+  <rect x="203" y="180" width="78" height="16" rx="8" fill="#1f6b6b"/>
+  <text x="242" y="191" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" font-weight="700" fill="#ffffff">Get started</text>
+</svg>

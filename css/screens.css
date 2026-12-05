@@ -1,0 +1,1272 @@
+/* =========================================================
+   Per-section layouts. Compose components; @media here only
+   for each section's internal reflow.
+   ========================================================= */
+
+/* ================= HERO ================= */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--s-10) + env(safe-area-inset-top));
+  padding-bottom: clamp(48px, 7vw, 88px);
+}
+.hero__grid {
+  display: grid;
+  gap: var(--s-9);
+  align-items: center;
+}
+.hero__copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-5);
+}
+/* Intro block: role chip, then the name as its own confident line */
+.hero__intro {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+}
+.pill--role {
+  padding: 6px 14px 6px 12px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--accent-ink);
+  letter-spacing: 0.02em;
+}
+.pill--role .pill__dot::after {
+  animation: none;
+}
+.hero__greeting {
+  color: var(--ink);
+  font-size: clamp(22px, 1rem + 1.2vw, 32px);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-snug);
+  line-height: 1.2;
+}
+.hero__title {
+  display: block;
+  max-width: 13ch;
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: initial;
+}
+
+.hero__lead {
+  display: block;
+}
+
+/* Cycling words: all stack in one grid cell, so the line never jumps */
+.words {
+  display: grid;
+  justify-items: start;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  color: var(--accent-ink);
+}
+.words__item {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  /* each cycling word gets its own highlighter colour */
+  justify-self: start;
+  padding: 0 0.12em;
+  color: var(--ink);
+  border-radius: 0.2em 0.1em 0.25em 0.12em;
+  background: linear-gradient(var(--m, var(--mark-lime)), var(--m, var(--mark-lime))) 0 72% / 100% 60% no-repeat;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity 450ms var(--ease-out), transform 600ms var(--ease-out);
+}
+.words__item:nth-child(1) { --m: var(--mark-lime); }
+.words__item:nth-child(2) { --m: var(--mark-sky); }
+.words__item:nth-child(3) { --m: var(--mark-peach); }
+.words__item.is-active {
+  opacity: 1;
+  transform: none;
+}
+.words__item.is-leaving {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.hero__sub {
+  max-width: 46ch;
+  font-size: clamp(16px, 0.95rem + 0.35vw, 19px);
+  color: var(--ink-soft);
+}
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+
+/* ---------- Portrait with process modes ----------
+   Your photo cycles Thinking → Sketching → Insights (data-mode set by app.js). */
+.hero__visual {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 360px);
+}
+.portrait {
+  position: relative;
+  margin: 0;
+}
+.portrait__photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-xl);
+  background: var(--bg-pill);
+  box-shadow: var(--shadow-lg);
+}
+/* three stacked photos (one per mode) that crossfade */
+.portrait__shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  pointer-events: none;
+  opacity: 0;
+  scale: 1.03;
+  transition: opacity 700ms var(--ease-out), scale 1.2s var(--ease-out);
+}
+[data-mode="rest"] .portrait__shot--thinking,
+[data-mode="thinking"] .portrait__shot--thinking,
+[data-mode="researching"] .portrait__shot--thinking,
+[data-mode="sketching"] .portrait__shot--sketching,
+[data-mode="insights"] .portrait__shot--insights {
+  opacity: 1;
+  scale: 1;
+}
+/* the sketching photo: a soft graphite drawing, not a harsh B&W filter */
+.portrait__shot--sketching {
+  filter: grayscale(1) sepia(0.15) contrast(1.12) brightness(1.1);
+}
+/* notebook paper that shows through in "sketching" */
+.portrait__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 17px, rgba(120, 140, 200, 0.22) 17px 18px),
+    #fbfaf6;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+[data-mode="sketching"]::after {
+  opacity: 0.7;
+}
+
+/* --- thinking: thought bubble with typing dots --- */
+.portrait__think {
+  position: absolute;
+  top: 28px;
+  right: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 11px;
+  border-radius: 16px 16px 16px 4px;
+  background: #fff;
+  box-shadow: 0 8px 18px -8px rgba(20, 20, 20, 0.3);
+  color: var(--ink);
+  font-family: var(--font-script);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0;
+  translate: 0 6px;
+  scale: 0.9;
+  transition: opacity var(--dur-slow) var(--ease-out), translate var(--dur-slow) var(--ease-spring), scale var(--dur-slow) var(--ease-spring);
+}
+.portrait__dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.portrait__dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink-mute);
+  animation: typing 1.2s ease-in-out infinite;
+}
+.portrait__dots i:nth-child(2) { animation-delay: 0.15s; }
+.portrait__dots i:nth-child(3) { animation-delay: 0.3s; }
+[data-mode="thinking"] .portrait__think {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+/* --- researching: affinity-map sticky notes pop onto the photo --- */
+.portrait__sticky {
+  position: absolute;
+  z-index: 2;
+  width: 92px;
+  min-height: 62px;
+  padding: 10px 10px 8px;
+  border-radius: 3px;
+  box-shadow: 0 10px 18px -10px rgba(20, 20, 20, 0.45);
+  color: var(--ink);
+  font-family: var(--font-script);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.05;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity var(--dur-base) var(--ease-out), scale 450ms var(--ease-spring);
+}
+.portrait__sticky--a { top: 30px; left: 14px; background: #fff1b8; rotate: -6deg; }
+.portrait__sticky--b { top: 44px; right: 14px; background: #ffd9cb; rotate: 5deg; transition-delay: 0.1s; }
+.portrait__sticky--c { top: 38%; left: 22px; background: #cdf0e1; rotate: 3deg; transition-delay: 0.2s; }
+[data-mode="researching"] .portrait__sticky {
+  opacity: 1;
+  scale: 1;
+}
+
+
+/* --- sketching: wireframe draws itself over the pencil photo --- */
+.portrait__sketch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #3b3b3b;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  /* drawn in with a left-to-right wipe: works at any photo size */
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transition: clip-path 0.9s var(--ease-out), opacity 250ms var(--ease-out);
+}
+.portrait__sketch * { vector-effect: non-scaling-stroke; }
+/* only visible while sketching, so it never lingers into Insights */
+[data-mode="sketching"] .portrait__sketch { clip-path: inset(0 0 0 0); opacity: 1; }
+
+/* on the big scroll stage, the notes scale up with the photo */
+.intro.is-pinned .portrait__think,
+.intro.is-pinned .portrait__sticky,
+.intro.is-pinned .portrait__insight { zoom: 1.35; }
+
+/* --- insights: highlighter notes pop in --- */
+.portrait__insight {
+  position: absolute;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 6px 12px -6px rgba(20, 20, 20, 0.3);
+  opacity: 0;
+  scale: 0.85;
+  transition: opacity var(--dur-slow) var(--ease-out), scale var(--dur-slow) var(--ease-spring);
+}
+.portrait__insight--a { top: 30px; left: 14px; background: var(--mark-lime); rotate: -3deg; }
+.portrait__insight--b { bottom: 84px; right: 14px; background: var(--mark-sky); rotate: 2deg; transition-delay: 0.15s; }
+[data-mode="insights"] .portrait__insight {
+  opacity: 1;
+  scale: 1;
+}
+
+/* story-style progress bars across the top: make the sequence obvious */
+.portrait__bars {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.portrait__bars i {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.2);
+}
+.portrait__bars i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: 0 50%;
+  scale: var(--fill, 0) 1;
+}
+.portrait__bars i.is-done { --fill: 1; }
+.portrait__bars i.is-now::after {
+  animation: bar-fill var(--step-dur, 2.6s) linear forwards;
+}
+.portrait__photo:not([data-mode="rest"]) .portrait__bars {
+  opacity: 1;
+}
+
+/* caption strip at the bottom: says what is happening, in words */
+.portrait__caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px -12px rgba(20, 20, 20, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity var(--dur-slow) var(--ease-out), translate var(--dur-slow) var(--ease-out);
+}
+.portrait__photo:not([data-mode="rest"]) .portrait__caption {
+  opacity: 1;
+  translate: 0 0;
+}
+.portrait__step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--mark-lime);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-slow) var(--ease-out);
+}
+[data-mode="researching"] .portrait__step { background: var(--mark-lilac); }
+[data-mode="sketching"] .portrait__step { background: var(--mark-peach); }
+[data-mode="insights"] .portrait__step { background: var(--mark-sky); }
+.portrait__step-name {
+  display: block;
+  color: var(--ink);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+.portrait__step-line {
+  display: block;
+  color: var(--ink-mute);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+
+
+@media (max-width: 767.98px) {
+  .hero__visual { width: min(100%, 320px); }
+}
+
+/* ================= INTRO: hero + skills as one scroll story =================
+   app.js drives it. Load: still photo, only the hero words move.
+   Scroll (desktop): photo grows, modes play, a circle appears, then it opens
+   like a window onto Featured work, which sits right underneath. */
+.intro {
+  position: relative;
+  z-index: 2;
+}
+.intro__stage { position: relative; }
+
+/* the window: a small round peek at the first project, white rim, quiet label.
+   app.js places its centre at --cx/--cy (inside the photo's bottom-right corner). */
+.intro__portal {
+  position: absolute;
+  z-index: 6;
+  left: var(--cx, 50%);
+  top: var(--cy, 50%);
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+  transition: opacity 350ms var(--ease-out), scale 600ms var(--ease-spring);
+}
+.intro.is-portal .intro__portal {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+.intro__peek {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: 50% 40%;
+  box-shadow: 0 0 0 3px #fff, 0 16px 34px -12px rgba(20, 20, 20, 0.45);
+  transition: scale var(--dur-slow) var(--ease-out);
+}
+/* the label sits to the left of the window, like a caption */
+.intro__label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 20px -10px rgba(20, 20, 20, 0.35);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.intro__label .icon { animation: nudge 1.6s var(--ease-out) infinite; }
+@keyframes nudge { 0%, 100% { translate: 0 0; } 50% { translate: 0 3px; } }
+@media (hover: hover) {
+  .intro__portal:hover .intro__peek { scale: 1.06; }
+}
+.intro__portal:focus-visible { outline: none; }
+.intro__portal:focus-visible .intro__peek { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent-ink); }
+.intro__disc,
+.intro__finale { display: none; }
+
+/* phones: the window sits in the photo's bottom-right corner as a button */
+.portrait > .intro__portal {
+  left: auto;
+  top: auto;
+  right: 16px;
+  bottom: 16px;
+  width: 84px;
+  height: 84px;
+  margin: 0;
+}
+.portrait > .intro__portal .intro__label { font-size: var(--fs-xs); padding: 6px 11px; }
+/* keep in sync with PIN_MQ in app.js */
+@media (min-width: 600px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  /* text left, photo right at every size the story runs on, sized to fit one screen */
+  .intro__stage .hero__grid {
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(24px, 4vw, var(--s-10));
+  }
+  .intro__stage .hero__visual {
+    width: min(100%, 360px, calc((100svh - 230px) * 0.8));
+    margin-right: 0;
+  }
+  .intro__stage .hero__copy { gap: clamp(10px, 2.2svh, var(--s-5)); }
+  .intro__stage .hero__title { font-size: min(var(--fs-hero), 7.4vw, 9.5svh); }
+  .intro__stage .hero__greeting { font-size: min(clamp(22px, 1rem + 1.2vw, 32px), 4.4svh); }
+  .intro__stage > .skills { padding-block: clamp(14px, 3svh, var(--s-7)); }
+  .intro__stage .hero__sub { font-size: min(clamp(16px, 0.95rem + 0.35vw, 19px), 2.9svh); }
+  .intro__stage .hero__ctas { flex-wrap: nowrap; padding-top: 0; }
+
+  /* 100svh of stage + 200svh of scroll: each mode takes about a quarter screen */
+  .intro { height: 300svh; }
+  .intro__stage {
+    position: sticky;
+    top: 0;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--bg-app);
+  }
+  /* same dotted paper as the page, so the window opens seamlessly */
+  .intro__stage::before {
+    --edge-x: max(calc(var(--gutter) / 2), calc(50% - var(--content-max) / 2 - var(--s-6)));
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid-line), var(--grid-line)),
+      linear-gradient(var(--grid-line), var(--grid-line)),
+      radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
+    background-size: 1px 100%, 1px 100%, var(--dot-gap) var(--dot-gap);
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-position: var(--edge-x) 0, calc(100% - var(--edge-x)) 0, center top;
+  }
+  .intro__stage > .hero {
+    position: static;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-block: calc(var(--dock-h) + var(--s-6)) var(--s-6);
+  }
+  .intro__stage > .hero > .container { width: 100%; }
+  .intro__stage .hero__visual { position: static; aspect-ratio: 4 / 5; }
+  .intro__stage > .skills { flex: none; position: relative; z-index: 1; }
+
+  /* the photo leaves its slot and is placed by app.js (left/top/width/height) */
+  .intro.is-pinned .portrait {
+    position: absolute;
+    z-index: 3;
+    margin: 0;
+  }
+  .intro.is-pinned .portrait__photo { aspect-ratio: auto; height: 100%; }
+  .intro.is-pinned .portrait__bars i::after { transition: none; }
+  /* the caption names each step, big and clear, on the photo */
+  .intro.is-pinned .portrait__caption {
+    left: 50%;
+    right: auto;
+    bottom: 20px;
+    padding: 12px 22px 12px 14px;
+    gap: 14px;
+    border-radius: 18px;
+    translate: -50% 12px;
+  }
+  .intro.is-pinned .portrait__photo:not([data-mode="rest"]) .portrait__caption { translate: -50% 0; }
+  .intro.is-pinned .portrait__step { width: 44px; height: 44px; border-radius: 12px; font-size: var(--fs-md); }
+  .intro.is-pinned .portrait__step-name { font-size: clamp(20px, 2.6svh, 26px); }
+  .intro.is-pinned .portrait__step-line { font-size: var(--fs-sm); }
+  /* keep the second insight off the caption */
+  .intro.is-pinned .portrait__insight--b { bottom: auto; top: 42%; right: 10px; }
+
+  /* between steps: everything clears away, then the next step comes in */
+  .portrait__photo.is-gap :is(.portrait__think, .portrait__sticky, .portrait__insight, .portrait__caption) {
+    opacity: 0;
+    scale: 0.9;
+    transition-duration: 220ms;
+    transition-delay: 0s;
+  }
+  .portrait__photo.is-gap .portrait__sketch { opacity: 0; transition: opacity 220ms var(--ease-out); }
+
+  /* after Insights the photo bows out, leaving only the dot */
+  .intro.is-pinned .portrait {
+    transition: opacity 500ms var(--ease-out), scale 600ms var(--ease-out);
+  }
+  .intro.is-done .portrait {
+    opacity: 0;
+    scale: 0.94;
+    pointer-events: none;
+  }
+
+  /* finale: a big "Selected work." with a violet full stop (the phone peek isn't used here) */
+  .intro.is-pinned .intro__portal { display: none; }
+  /* the skills strip leaves with the photo, so the headline stands alone */
+  .intro.is-pinned .intro__stage > .skills { transition: opacity 400ms var(--ease-out); }
+  .intro.is-done .intro__stage > .skills { opacity: 0; }
+  .intro.is-pinned .intro__finale {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 3svh, 28px);
+    padding-bottom: 6svh;
+    color: var(--ink);
+    text-align: center;
+    text-decoration: none;
+    pointer-events: none;
+  }
+  .intro.is-portal .intro__finale { pointer-events: auto; }
+  .intro__big {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: clamp(64px, min(15vw, 21svh), 220px);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.88;
+  }
+  /* each line rises out of its own slot */
+  .intro__line {
+    display: block;
+    padding: 0 0.04em 0.06em;
+    clip-path: inset(-10% -20% -10% -20%);
+  }
+  .intro__line,
+  .intro__sub {
+    opacity: 0;
+    translate: 0 0.5em;
+    transition: opacity 400ms var(--ease-out), translate 700ms var(--ease-out);
+  }
+  .intro__line + .intro__line { transition-delay: 0s; }
+  .intro.is-portal .intro__line,
+  .intro.is-portal .intro__sub {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 300ms;
+  }
+  .intro.is-portal .intro__line + .intro__line { transition-delay: 400ms; }
+  .intro.is-portal .intro__sub { transition-delay: 550ms; }
+  /* the full stop: the dot that becomes the window */
+  .intro__dot {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-left: 0.05em;
+    border-radius: 50%;
+    background: var(--first, var(--accent-ink));
+    scale: 0;
+    transition: scale 500ms var(--ease-spring);
+  }
+  .intro.is-portal .intro__dot { scale: 1; transition-delay: 650ms; }
+  .intro__sub {
+    max-width: 36ch;
+    color: var(--ink-soft);
+    font-size: clamp(15px, min(1.5vw, 2.7svh), 20px);
+    font-weight: var(--fw-medium);
+    line-height: 1.45;
+  }
+  @media (hover: hover) {
+    .intro__finale:hover .intro__dot { scale: 1.25; }
+  }
+  .intro__finale:focus-visible { outline: none; }
+  .intro__finale:focus-visible .intro__dot { box-shadow: 0 0 0 4px var(--bg-app), 0 0 0 7px var(--first, var(--accent-ink)); }
+
+  /* the opening: the full stop becomes a round window onto the real Featured work section
+     (app.js grows a clip-path hole in the stage). The stage's paper and headline get their
+     own layers, so each frame only redraws the clip, not the page. */
+  .intro__stage::before,
+  .intro.is-pinned .intro__finale { will-change: transform; }
+  .intro.is-opening .intro__dot { visibility: hidden; }
+  /* a soft rim + shadow around the window, so it reads as a dot sitting on the page */
+  .intro__disc {
+    display: block;
+    position: fixed;
+    z-index: 3;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.08), 0 22px 46px -18px rgba(20, 20, 20, 0.45);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .intro.is-open .intro__stage,
+  .intro.is-open .intro__disc { visibility: hidden; }
+
+  /* Featured work tucks under the stage's last screen, ready to be revealed */
+  .intro + .work {
+    margin-top: -100svh;
+    scroll-margin-top: 0;
+  }
+}
+/* smaller windows running the story: keep one clean row of buttons
+   (Resume is in the nav, LinkedIn in Contact) and clear the bottom nav */
+@media (min-width: 600px) and (max-width: 1023.98px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  .intro__stage .hero__ctas .btn:nth-child(n + 3) { display: none; }
+}
+/* short windows: give the text more width, trim the extras so it all fits on one screen */
+@media (min-width: 600px) and (min-height: 480px) and (max-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .intro__stage .hero__grid { grid-template-columns: 1.7fr 1fr; }
+  .intro__stage .pill--role { display: none; }
+  .intro__stage .hero__title { font-size: min(var(--fs-hero), 7vw, 8.4svh); }
+  .intro__stage .hero__sub { max-width: 52ch; font-size: min(16px, 2.6svh); }
+  .intro__stage > .hero { padding-block: calc(var(--dock-h) + var(--s-3)) var(--s-3); }
+}
+@media (min-width: 600px) and (max-width: 767.98px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  .intro__stage { padding-bottom: calc(var(--nav-h) + var(--s-5) + env(safe-area-inset-bottom)); }
+  .intro__stage > .hero { padding-top: var(--s-6); }
+}
+
+/* Stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-6) var(--s-4);
+  margin-top: clamp(40px, 6vw, 72px);
+  padding-top: var(--s-7);
+  border-top: 1px solid var(--line);
+  list-style: none;
+  padding-left: 0;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    padding-top: calc(var(--dock-h) + var(--s-10) + var(--s-4));
+  }
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stat + .stat {
+    padding-left: var(--s-6);
+    border-left: 1px solid var(--line);
+  }
+}
+@media (min-width: 1024px) {
+  .hero {
+    padding-top: calc(var(--dock-h) + var(--s-9));
+  }
+  .hero__grid {
+    grid-template-columns: 1.35fr 1fr;
+    gap: var(--s-10);
+  }
+  .hero__visual {
+    margin-right: var(--s-8);
+  }
+}
+
+/* ================= SKILLS ================= */
+.skills {
+  padding-block: var(--s-7);
+  border-block: 1px solid var(--line);
+  background: var(--bg-surface);
+}
+
+/* ================= WORK ================= */
+/* the title's highlight uses the accent, so the section is ink + violet (+ green status) */
+.work .section-title strong { background-image: linear-gradient(var(--mark-lilac), var(--mark-lilac)); }
+
+.stack {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  /* scroll "dwell": each card stays fully readable for this distance
+     before the next one starts sliding over it */
+  gap: 30vh;
+}
+.stack__item {
+  position: sticky;
+  top: calc(var(--s-5) + var(--i, 0) * 14px + env(safe-area-inset-top));
+}
+.stack__item:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 768px) {
+  .stack {
+    gap: 45vh;
+  }
+  .stack__item {
+    top: calc(var(--dock-h) + var(--s-8) + var(--i, 0) * 22px);
+  }
+}
+/* If the screen is too short for a card, drop the stacking */
+@media (max-height: 620px) {
+  .stack__item {
+    position: relative;
+    top: auto;
+  }
+}
+
+.more-work {
+  margin-top: var(--section-y);
+}
+.more-work .section-title {
+  font-size: clamp(24px, 1rem + 1.6vw, 34px);
+}
+.work-grid {
+  display: grid;
+  gap: var(--s-9);
+  list-style: none;
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-7);
+  }
+}
+
+/* ================= PROTOTYPES I'VE BUILT =================
+   Same card language as "Always learning" (.learn-card in a .deck), plus a
+   small thumbnail and an "Open prototype" link; the whole card is the link. */
+.deck--builds {
+  justify-content: flex-start;
+}
+.build-mini {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.build-mini__thumb {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  margin-top: var(--s-1);
+  border-radius: 10px;
+  background: var(--bg-card);
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.08);
+}
+.build-mini__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.build-mini__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+}
+.build-mini__link .icon {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .build-mini:hover .build-mini__thumb img { transform: scale(1.05); }
+  .build-mini:hover .build-mini__link .icon { transform: translate(2px, -2px); }
+}
+/* ================= ABOUT ================= */
+.about {
+  padding-bottom: 0;
+}
+.about__grid {
+  display: grid;
+  gap: var(--s-9);
+  align-items: center;
+}
+.about__copy .section-head {
+  margin-bottom: var(--s-5);
+}
+/* The hook: the first thing a recruiter reads in About */
+.about__lead {
+  max-width: 24ch;
+  margin-bottom: var(--s-5);
+  color: var(--ink);
+  font-size: clamp(22px, 1rem + 1.3vw, 30px);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-snug);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.about__para {
+  max-width: 56ch;
+  font-size: var(--fs-lg);
+  line-height: 1.65;
+}
+.about__para + .about__para {
+  margin-top: var(--s-4);
+}
+/* words light up as you scroll (app.js sets --lit 0 → 1 per word) */
+.is-light .lw {
+  color: color-mix(in srgb, currentColor calc(var(--lit, 0) * 100%), var(--ink-faint));
+  transition: color 120ms linear;
+}
+.about__lead.is-light { color: var(--ink); }
+.about__para.is-light { color: var(--ink-soft); }
+.about__sign {
+  margin-top: var(--s-4);
+}
+.about__hobbies {
+  margin-top: var(--s-7);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.about__hobbies-label {
+  margin-bottom: var(--s-3);
+  color: var(--ink-mute);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+.hobbies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  list-style: none;
+  padding: 0;
+}
+
+/* ---- photo stack: polaroids piled up; the top one flies to the back ---- */
+.about__media {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-5);
+}
+.photo-stack {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 5 / 6;
+  cursor: pointer;
+  touch-action: pan-y; /* vertical scroll still works; horizontal swipes shuffle */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.photo-stack:focus-visible {
+  outline-offset: 12px;
+  border-radius: var(--r-md);
+}
+.stack-card {
+  /* --r = rank in the pile (0 = top), --rot = its tilt; both set by app.js */
+  --r: 0;
+  --rot: 0deg;
+  --dx: 0px;
+  position: absolute;
+  inset: 0;
+  z-index: calc(10 - var(--r));
+  margin: 0;
+  padding: var(--s-3) var(--s-3) 0;
+  border-radius: var(--r-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 4px rgba(20, 20, 20, 0.05), 0 22px 40px -24px rgba(20, 20, 20, 0.45);
+  /* only the first few cards fan out; deeper ones tuck in behind */
+  translate: calc(min(var(--r), 3) * 10px + var(--dx)) calc(min(var(--r), 3) * -6px);
+  rotate: calc(var(--rot) + var(--drot, 0deg));
+  scale: calc(1 - min(var(--r), 3) * 0.04);
+  transition: translate 450ms var(--ease-out), rotate 450ms var(--ease-out), scale 450ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+.stack-card.is-dragging {
+  transition: none;
+}
+.stack-card.is-leaving {
+  translate: calc(var(--fly, 1) * 120%) -4%;
+  rotate: calc(var(--fly, 1) * 16deg);
+  opacity: 0;
+}
+.stack-card__img {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: var(--tone, var(--bg-pill));
+}
+.stack-card__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* tall photos: keep the person (upper part) in the square crop */
+.stack-card__img img.focus-top {
+  object-position: 50% 22%;
+}
+.stack-card figcaption {
+  padding: var(--s-3) var(--s-2) var(--s-4);
+  color: var(--ink);
+  font-family: var(--font-script);
+  font-size: clamp(20px, 1rem + 0.5vw, 24px);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+.photo-stack__hint .script--hint {
+  margin: 0;
+  font-size: 20px;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* the top photo lifts a little on hover, inviting a click */
+  .photo-stack:hover .stack-card.is-top {
+    translate: var(--dx) -8px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .about__grid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--s-10);
+  }
+}
+
+/* ================= JOURNEY ================= */
+.timeline {
+  position: relative;
+}
+.timeline__rail {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 11px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.timeline__fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(var(--pastel-lilac), var(--pastel-mint), var(--pastel-peach));
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+.timeline__list {
+  display: grid;
+  gap: var(--s-5);
+  list-style: none;
+  padding: 0;
+}
+.timeline__item {
+  position: relative;
+  padding-left: var(--s-8);
+}
+.timeline__node {
+  position: absolute;
+  top: 30px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg-app);
+  border: 2px solid var(--line-strong);
+  transition: border-color var(--dur-slow) var(--ease-out), background-color var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-spring);
+}
+.timeline__item.is-reached .timeline__node {
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: scale(1.15);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+/* ---------- Always learning: overlapping card deck ---------- */
+.learning {
+  margin-top: var(--section-y);
+}
+.learning__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-6);
+  margin-bottom: var(--s-8);
+}
+.learning__title {
+  font-size: clamp(22px, 1rem + 1.4vw, 32px);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-snug);
+}
+.learning__hint {
+  color: var(--ink-mute);
+  font-size: var(--fs-sm);
+}
+
+/* ---- courses: static cards (not links, so no hover). Ink + violet, like the work cards.
+   Icon tile = what it covered, date chip, organiser, title, outcome, skills practised. ---- */
+.courses {
+  display: grid;
+  gap: var(--s-4);
+  list-style: none;
+  padding: 0;
+}
+@media (min-width: 900px) {
+  .courses { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+}
+.course {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-6);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  /* faint violet wash in the corner gives depth without adding a colour */
+  background:
+    radial-gradient(240px circle at 0 0, color-mix(in srgb, var(--accent-soft) 70%, transparent), transparent 70%),
+    var(--bg-card);
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.04);
+}
+.course__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+.course__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.course__date {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--bg-pill);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.course__org {
+  color: var(--ink-mute);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+.course__title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-snug);
+  line-height: 1.25;
+}
+.course__note {
+  margin-bottom: calc(var(--s-5) - var(--s-2)); /* + the card's 8px gap = same space as below the line */
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+.course__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: auto;
+  border-top: 1px dashed var(--line-strong);
+  list-style: none;
+}
+/* beats the reset's ul[role="list"] { padding: 0 }; same space above and below the line */
+.course .course__skills { padding-top: var(--s-5); }
+.course__skills li {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+/* Mobile: cards stack vertically and overlap like a loose pile */
+.deck {
+  display: grid;
+  list-style: none;
+  padding: 0;
+}
+.deck__item {
+  position: relative;
+  width: min(100%, 360px);
+}
+.deck__item:nth-child(1) { z-index: 1; justify-self: start; }
+.deck__item:nth-child(1) .learn-card { --tilt: -2.5deg; }
+.deck__item:nth-child(2) { z-index: 2; justify-self: end; margin-top: -40px; }
+.deck__item:nth-child(2) .learn-card { --tilt: 2deg; }
+.deck__item:nth-child(3) { z-index: 3; justify-self: start; margin-top: -40px; }
+.deck__item:nth-child(3) .learn-card { --tilt: -1deg; }
+/* the next card covers this strip, so keep it empty */
+.deck__item:not(:last-child) .learn-card {
+  padding-bottom: calc(var(--s-6) + 40px);
+}
+.deck__item:focus-within,
+.deck__item:active {
+  z-index: 5;
+}
+.deck__item:focus-within .learn-card,
+.deck__item:active .learn-card {
+  --tilt: 0deg;
+  --lift: -6px;
+}
+
+/* md+: a fanned row where each card tucks under the next */
+@media (min-width: 768px) {
+  .deck {
+    display: flex;
+    justify-content: center;
+    padding-block: var(--s-4) var(--s-6);
+  }
+  .deck__item {
+    --overlap: 40px;
+    flex: 0 1 380px;
+    width: auto;
+    margin-top: 0 !important;
+    transition: margin var(--dur-slow) var(--ease-out);
+  }
+  .deck__item + .deck__item {
+    margin-left: calc(var(--overlap) * -1);
+  }
+  /* keep text clear of the part the next card covers */
+  .deck__item:not(:last-child) .learn-card {
+    padding-right: calc(var(--s-6) + var(--overlap));
+    padding-bottom: var(--s-6);
+  }
+  .deck__item:nth-child(1) .learn-card { --tilt: -4deg; --lift: 14px; }
+  .deck__item:nth-child(2) .learn-card { --tilt: 1.5deg; --lift: 0px; }
+  .deck__item:nth-child(3) .learn-card { --tilt: 5deg; --lift: 18px; }
+}
+
+/* Hover (desktop): the deck spreads out and the hovered card rises to the top */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .deck:hover .deck__item + .deck__item {
+    margin-left: var(--s-4);
+  }
+  .deck:hover .learn-card {
+    --tilt: 0deg;
+    --lift: 0px;
+  }
+  .deck__item:hover {
+    z-index: 5;
+  }
+  .deck__item:hover .learn-card {
+    --lift: -10px;
+    box-shadow: var(--shadow-lg);
+  }
+}
+@media (min-width: 1024px) {
+  .journey .container:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    column-gap: var(--s-10);
+    align-items: start;
+  }
+  .journey .section-head {
+    position: sticky;
+    top: calc(var(--dock-h) + var(--s-10));
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: var(--s-4);
+  }
+  .journey .section-head__aside {
+    text-align: left;
+  }
+  .timeline__item {
+    padding-left: var(--s-9);
+  }
+}
+
+/* ================= CONTACT ================= */
+.contact__card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-5);
+  padding: clamp(40px, 8vw, 104px) clamp(20px, 5vw, 64px);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  text-align: center;
+  isolation: isolate;
+}
+.contact__card .eyebrow {
+  margin-bottom: 0;
+}
+.contact__title {
+  max-width: 16ch;
+  font-size: var(--fs-display);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+.contact__sub {
+  max-width: 40ch;
+  font-size: var(--fs-lg);
+}
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  padding-top: var(--s-3);
+}
+.contact__actions .btn {
+  max-width: 100%;
+}
+.contact__actions .btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

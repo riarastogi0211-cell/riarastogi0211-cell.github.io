@@ -1,0 +1,336 @@
+/* =========================================================
+   Page shell: container, sections, dock nav (bottom tab bar
+   on <md, floating top dock on md+), progress, toasts, footer.
+   All shell-reshaping @media rules live here.
+   ========================================================= */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--content-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+
+/* One vertical rhythm: each section sits exactly --section-y below the
+   previous one (top padding only, so adjacent paddings never double up). */
+.section {
+  padding-top: var(--section-y);
+}
+/* a thin horizontal rule opens every section after the hero */
+.section:not(.hero) {
+  border-top: 1px solid var(--grid-line);
+}
+.section:last-child {
+  padding-bottom: var(--section-y);
+}
+
+.site-main {
+  display: block;
+  overflow-x: clip; /* contains reveal offsets; clip keeps position: sticky working */
+  /* room for the bottom tab bar on mobile */
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+}
+
+/* ---------- scroll progress ---------- */
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+.progress__bar {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--pastel-peach), var(--pastel-butter), var(--pastel-mint), var(--pastel-lilac));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* ---------- dock: mobile = bottom tab bar ---------- */
+.site-header {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  padding: 0 var(--s-3) calc(var(--s-3) + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  max-width: 440px;
+  margin-inline: auto;
+  padding: var(--s-1);
+  min-height: var(--nav-h);
+  border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--bg-card) 78%, transparent);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+}
+
+.dock__brand,
+.dock__sep {
+  display: none;
+}
+
+.dock__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dock .dock__link--extra {
+  flex: 0 0 auto;
+  padding-inline: var(--s-2);
+}
+.dock__sep--end {
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: var(--line-strong);
+}
+
+.dock__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: var(--touch);
+  min-height: 56px;
+  padding: var(--s-1) var(--s-1);
+  border-radius: var(--r-lg);
+  color: var(--ink-mute);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.01em;
+  transition: color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.dock__link:active {
+  transform: scale(0.94);
+}
+.dock__link[aria-current="page"] {
+  color: var(--ink);
+  background: var(--bg-pill);
+}
+.dock__link[aria-current="page"] .icon {
+  color: var(--accent-ink);
+}
+.dock__tip {
+  display: none;
+}
+
+/* ---------- dock: md+ = floating top pill ---------- */
+@media (min-width: 768px) {
+  .site-main {
+    padding-bottom: 0;
+  }
+
+  .site-header {
+    inset: 0 0 auto 0;
+    padding: calc(var(--s-4) + env(safe-area-inset-top)) var(--gutter) 0;
+  }
+
+  .dock {
+    width: max-content;
+    max-width: none;
+    min-height: var(--dock-h);
+    padding: var(--s-2);
+    gap: var(--s-1);
+    border-radius: var(--r-pill);
+    transition: box-shadow var(--dur-slow) var(--ease-std), background-color var(--dur-slow) var(--ease-std);
+  }
+  body:not(.is-scrolled) .dock {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dock__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--touch);
+    padding: 0 var(--s-3) 0 var(--s-1);
+    border-radius: var(--r-pill);
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--tracking-snug);
+  }
+  .dock__mono {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg-app);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-heavy);
+  }
+  .dock__dot {
+    color: var(--accent);
+  }
+
+  .dock__sep {
+    display: block;
+    width: 1px;
+    height: 24px;
+    margin-inline: var(--s-1);
+    background: var(--line-strong);
+  }
+
+  .dock__list {
+    display: flex;
+    gap: var(--s-1);
+    width: auto;
+  }
+
+  .dock__link {
+    flex-direction: row;
+    width: var(--touch);
+    min-height: var(--touch);
+    padding: 0;
+    border-radius: 50%;
+    transform: scale(var(--mag, 1));
+    transform-origin: 50% 50%;
+  }
+  .dock__label {
+    /* icons-only on md–lg; label exposed to AT */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .dock__tip {
+    display: block;
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 50%;
+    padding: 6px 10px;
+    border-radius: var(--r-xs);
+    background: var(--ink);
+    color: var(--bg-app);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -4px);
+    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  }
+  .dock__link:focus-visible .dock__tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .dock .dock__link--extra {
+    padding-inline: 0;
+  }
+}
+
+/* Hover affordances only where hover exists */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .dock__link:hover {
+    color: var(--ink);
+    background: var(--bg-pill);
+  }
+  .dock__link:hover .dock__tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .dock__brand:hover .dock__mono {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+/* lg+: dock shows labels inline next to icons on the active item */
+@media (min-width: 1024px) {
+  .dock__link[aria-current="page"] {
+    width: auto;
+    padding: 0 var(--s-4) 0 var(--s-3);
+    gap: var(--s-2);
+    border-radius: var(--r-pill);
+  }
+  .dock__link[aria-current="page"] .dock__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    font-size: var(--fs-sm);
+  }
+  .dock__link[aria-current="page"] .dock__tip {
+    display: none;
+  }
+}
+
+/* ---------- toasts ---------- */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-h) + var(--s-6) + env(safe-area-inset-bottom));
+  z-index: 70;
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+  width: min(92vw, 380px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .toasts {
+    left: auto;
+    right: var(--gutter);
+    bottom: var(--s-6);
+    justify-items: end;
+    transform: none;
+  }
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: var(--s-7) calc(var(--nav-h) + var(--s-8) + env(safe-area-inset-bottom));
+  font-size: var(--fs-sm);
+  color: var(--ink-mute);
+}
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-6);
+}
+.footer__top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+}
+.footer__top-icon {
+  transform: rotate(-90deg);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer__top:hover .footer__top-icon {
+    transform: rotate(-90deg) translateX(3px);
+  }
+}
+@media (min-width: 768px) {
+  .site-footer {
+    padding-bottom: var(--s-7);
+  }
+}

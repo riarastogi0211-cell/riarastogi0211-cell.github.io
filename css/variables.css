@@ -1,0 +1,154 @@
+/* =========================================================
+   Design tokens — the ONLY place design values live.
+   White editorial canvas, black ink, thin layout grid lines; colour comes
+   from pastel highlighter marks and pastel cards (WCAG AA throughout).
+   ========================================================= */
+:root {
+  /* ---- Colour: white canvas, black ink, pastel highlighters ---- */
+  --bg-app: #ffffff;            /* clean white canvas */
+  --bg-surface: #fafaf8;        /* barely-off-white band (skills strip) */
+  --bg-card: #ffffff;
+  --bg-pill: #f4f4f1;
+
+  --ink: #141414;               /* headings: near-black (18.4:1) */
+  --ink-soft: #3b3b3b;          /* body copy (11.2:1) */
+  --ink-mute: #6b6b6b;          /* meta copy (5.3:1) */
+  --ink-faint: #c4c4c4;         /* decorative only, never for text */
+
+  --line: #ececea;
+  --line-strong: #dcdcd8;
+
+  /* Highlighter marks: the main source of colour, behind black text */
+  --mark-lime: #e6f68c;
+  --mark-sky: #c4e3ff;
+  --mark-peach: #ffd5c6;
+  --mark-lilac: #ded4ff;
+  --mark-mint: #c6efdd;
+
+  /* Background dot grid: light, like dot-grid notebook paper */
+  --dot: rgba(20, 20, 20, 0.12);
+  --dot-gap: 22px;
+
+  /* Layout grid lines (editorial frame) */
+  --grid-line: #ededeb;
+
+  /* The four pastels: fills only (cards, dots, blobs), never text */
+  --pastel-peach: #f6a68c;
+  --pastel-lilac: #b9a7f0;
+  --pastel-mint: #9ed9c3;
+  --pastel-butter: #f7d774;
+
+  /* Lilac is the lead accent; -ink is its deep, readable version */
+  --accent: #b9a7f0;            /* fills, dots, highlights */
+  --accent-ink: #6650c2;        /* lilac for TEXT on cream (5.9:1) */
+  --accent-soft: #efeaff;       /* lilac wash */
+  --on-accent: #22201d;         /* text placed ON lilac fills (8.1:1) */
+
+  /* Card tints: soft enough to sit behind dark text */
+  --tint-butter: #fff3c9;
+  --tint-mint: #ddf3ea;
+  --tint-lilac: #ece6ff;
+  --tint-peach: #fde6dc;
+
+  --success: #17663a;           /* on --success-soft: 6.0:1 */
+  --success-soft: #e3f5ea;
+  --warn: #b45309;
+  --danger: #c0352b;
+
+  /* Soft neutral shadows */
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.05);
+  --shadow-md: 0 12px 28px -14px rgba(20, 20, 20, 0.14);
+  --shadow-lg: 0 28px 56px -26px rgba(20, 20, 20, 0.2);
+  --overlay: rgba(34, 32, 29, 0.4);
+
+  /* ---- Radii ---- */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* ---- Spacing (4pt base) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+  --s-10: 72px;
+
+  /* Fluid outer gutter + vertical rhythm between sections */
+  --gutter: clamp(20px, 5vw, 48px);
+  --section-y: clamp(64px, 8.5vw, 120px);
+  --stack-gap: clamp(28px, 4vw, 48px);   /* heading → content */
+
+  /* ---- Type ---- */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  /* Handwritten accents: used sparingly, a few words at a time */
+  --font-script: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+
+  --fs-micro: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-base: 15px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-3xl: 34px;
+
+  /* Fluid headings — scale smoothly 320 → 1440 */
+  --fs-body: clamp(15px, 0.9rem + 0.25vw, 17px);
+  --fs-h3: clamp(18px, 1rem + 0.6vw, 24px);
+  --fs-h2: clamp(28px, 1.2rem + 2.4vw, 48px);
+  --fs-hero: clamp(36px, 1.1rem + 4.2vw, 68px);
+  --fs-display: clamp(32px, 1rem + 3.4vw, 60px);
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+
+  --lh-tight: 1.08;
+  --lh-snug: 1.3;
+  --lh-base: 1.6;
+  --tracking-tight: -0.035em;
+  --tracking-snug: -0.02em;
+  --tracking-wide: 0.12em;
+
+  /* ---- Motion ---- */
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --dur-reveal: 700ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---- Layout ---- */
+  --content-max: 1200px;
+  --content-narrow: 760px;
+  --dock-h: 60px;
+  --nav-h: 68px;
+  --header-h: 64px;
+  --touch: 44px;
+
+  /* Breakpoints (reference only — CSS can't use vars in @media)
+     xs 320 · sm 480 · md 768 · lg 1024 · xl 1280 · 2xl 1536 */
+  --bp-xs: 320;
+  --bp-sm: 480;
+  --bp-md: 768;
+  --bp-lg: 1024;
+  --bp-xl: 1280;
+  --bp-2xl: 1536;
+
+  color-scheme: light;
+}

@@ -1,0 +1,121 @@
+/* Body, typography, theme shell */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--dock-h) + var(--s-8));
+  background: var(--bg-app);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--ink-soft);
+  background: transparent; /* html carries the colour so the dot grid can sit behind content */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  transition: background-color var(--dur-slow) var(--ease-std), color var(--dur-slow) var(--ease-std);
+}
+
+/* Heading scale — Bold for display, SemiBold for card titles */
+h1, h2, h3, h4 {
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Emphasis = keywords. Medium-weight ink, not shouty. */
+strong {
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+}
+
+/* Background: a light dotted grid (like dot-grid paper) plus two thin
+   vertical frame lines just outside the content edges. Fixed, so content
+   scrolls over it. No centre line, so nothing ever cuts through text. */
+body::before {
+  --edge-x: max(calc(var(--gutter) / 2), calc(50% - var(--content-max) / 2 - var(--s-6)));
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line), var(--grid-line)),
+    linear-gradient(var(--grid-line), var(--grid-line)),
+    radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
+  background-size: 1px 100%, 1px 100%, var(--dot-gap) var(--dot-gap);
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position:
+    var(--edge-x) 0,
+    calc(100% - var(--edge-x)) 0,
+    center top;
+}
+
+/* Highlighter mark: a marker stroke behind the words, slightly uneven,
+   so it feels hand-drawn. Text stays black for full contrast. */
+.mark {
+  --m: var(--mark-lime);
+  padding: 0 0.18em;
+  margin: 0 -0.04em;
+  border-radius: 0.3em 0.15em 0.35em 0.2em;
+  background: linear-gradient(100deg, transparent 0.15em, var(--m) 0.15em, var(--m) calc(100% - 0.1em), transparent calc(100% - 0.1em)) 0 60% / 100% 78% no-repeat;
+  color: inherit;
+  font-weight: var(--fw-semibold);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.mark:nth-of-type(4n + 2) { --m: var(--mark-sky); }
+.mark:nth-of-type(4n + 3) { --m: var(--mark-peach); }
+.mark:nth-of-type(4n + 4) { --m: var(--mark-lilac); }
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Focus ring on every interactive element */
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--s-3);
+  left: var(--s-3);
+  z-index: 100;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--bg-app);
+  font-weight: var(--fw-semibold);
+  transform: translateY(-200%);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.noscript {
+  padding: var(--s-8) var(--gutter);
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
