@@ -16,8 +16,12 @@ const VIDEOS = {
       // small heading in the empty space above the phone, styled like the study's sub-headings
       heading: { x: 160, y: 3572, w: 1120, title: "Prototype walkthrough", text: "From the Stocks home to an IPO and its financials, in one flow." } },
   ],
+  // untrail: the real vibe-coded prototype, live and clickable inside the phone, so it
+  // always shows the latest version (no recording to redo when the prototype changes)
   untrail: [
-    { section: "Prototype video", x: 509, y: 369, w: 422, h: 894, bg: "#03201b", src: "assets/case/untrail/prototype.mp4", label: "untrail prototype walkthrough" },
+    { section: "Prototype video", x: 509, y: 369, w: 422, h: 894, bg: "#03201b",
+      embed: "https://riarastogi0211-cell.github.io/Untrail-Final/", label: "untrail live prototype",
+      link: { y: 1290, text: "Tap through it here, or open it full screen" } },
   ],
 };
 
@@ -103,6 +107,44 @@ function initProgress() {
   update();
 }
 
+// A live prototype in a phone frame. The page inside always gets a fixed phone-sized
+// viewport (402px wide, like an iPhone) and is scaled to the frame, so it looks the
+// same at every page width.
+function embedPrototype(v, slot, sec, H) {
+  const PHONE_W = 402;
+  slot.classList.add("case-video--live");
+  slot.innerHTML = `
+    <div class="case-phone">
+      <div class="case-phone__screen">
+        <div class="case-phone__bar" aria-hidden="true"><span>9:41</span><i></i></div>
+        <iframe src="${esc(v.embed)}" title="${esc(v.label)}" loading="lazy"></iframe>
+      </div>
+    </div>`;
+  sec.appendChild(slot);
+  const screen = slot.querySelector(".case-phone__screen");
+  const frame = slot.querySelector("iframe");
+  const bar = slot.querySelector(".case-phone__bar");
+  const fit = () => {
+    const k = screen.clientWidth / PHONE_W;
+    if (!k) return;
+    frame.style.width = `${PHONE_W}px`;
+    frame.style.height = `${(screen.clientHeight - bar.offsetHeight) / k}px`;
+    frame.style.transform = `scale(${k})`;
+  };
+  new ResizeObserver(fit).observe(screen);
+  fit();
+  if (v.link) {
+    const a = document.createElement("a");
+    a.className = "case-live-link";
+    a.href = v.embed;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML = `${esc(v.link.text)} <span aria-hidden="true">↗</span>`;
+    a.style.setProperty("--y", `${(v.link.y / H) * 100}%`); // Figma px in the section
+    sec.appendChild(a);
+  }
+}
+
 // Lay each video exactly over its spot in the Figma image, as percentages so it
 // scales with the page. Plays muted on loop while on screen; tap for controls.
 async function initVideos(sections) {
@@ -110,7 +152,7 @@ async function initVideos(sections) {
     const sec = sections.find((s) => s.title === v.section);
     const el = sec && document.getElementById(sec.id);
     if (!el) continue;
-    const ok = await fetch(v.src, { method: "HEAD" }).then((r) => r.ok).catch(() => false);
+    const ok = v.embed || await fetch(v.src, { method: "HEAD" }).then((r) => r.ok).catch(() => false);
     if (!ok) continue;
     const H = sec.images.reduce((sum, im) => sum + im.h, 0);
     const W = sec.images[0].w;
@@ -123,6 +165,10 @@ async function initVideos(sections) {
     slot.style.setProperty("--ar", `${v.w} / ${v.h}`);
     if (v.bg) slot.style.setProperty("--bg", v.bg); // the page colour around the frame
     if (v.pad) slot.style.setProperty("--pad", v.pad); // shrinks the phone inside the slot
+    if (v.embed) {
+      embedPrototype(v, slot, el, H);
+      continue;
+    }
     const video = document.createElement("video");
     Object.assign(video, { src: v.src, muted: true, loop: true, playsInline: true, preload: "metadata" });
     video.setAttribute("aria-label", v.label);
