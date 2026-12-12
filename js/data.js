@@ -102,8 +102,9 @@ export const builds = [
     id: "untrail-live",
     title: "untrail, the live prototype",
     label: "Vibe-coded",
-    sub: "Designed it, then **built it with AI** into a weekend planner you can click through.",
-    thumb: "assets/photos/untrail-thumb.jpg",
+    sub: "Designed it, then **built it with AI** into a weekend planner you can click through, where you can **ask AI to change your plan**.",
+    // screens from the live prototype (welcome · AI-edited plan · home)
+    thumb: "assets/photos/untrail-prototype.jpg",
     tint: "mint",
     tags: ["Vibe Coding", "Live Prototype", "Travel"],
     url: "https://riarastogi0211-cell.github.io/Untrail-Final/",

@@ -128,60 +128,6 @@
   object-fit: contain;
   cursor: pointer;
 }
-/* a live prototype in a phone frame, drawn to match the study's phone mockups */
-.case-phone {
-  position: absolute;
-  inset: 0;
-  border-radius: 14% / 6.6%;
-  background: #0b0b0d;
-  box-shadow: 0 0 0 calc(3 * var(--u)) #e7eeea, 0 calc(24 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, 0.35);
-}
-.case-phone__screen {
-  position: absolute;
-  inset: 2.2% 2.6%;
-  overflow: hidden;
-  border-radius: 12% / 5.6%;
-  background: #fff;
-}
-/* status bar with the time and the dynamic island, like the study's mockups */
-.case-phone__bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: calc(40 * var(--u));
-  padding-left: 11%;
-  color: #111;
-  font-size: calc(13 * var(--u));
-  font-weight: 600;
-}
-.case-phone__bar i {
-  position: absolute;
-  left: 50%;
-  top: calc(9 * var(--u));
-  translate: -50% 0;
-  width: 30%;
-  height: calc(24 * var(--u));
-  border-radius: 99px;
-  background: #0b0b0d;
-}
-.case-phone iframe {
-  display: block;
-  border: 0;
-  transform-origin: 0 0;
-}
-.case-live-link {
-  position: absolute;
-  left: 50%;
-  top: var(--y);
-  translate: -50% 0;
-  color: #f5b93a;
-  font-size: calc(16 * var(--u));
-  font-weight: 600;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-.case-live-link:hover { color: #fff; }
 .case-sec img {
   display: block;
   width: 100%;
